@@ -1,5 +1,5 @@
 /**
- * grayQuest Payment Updation — Apps Script Backend (v2)
+ * grayQuest Payment Updation — Apps Script Backend (v3)
  * =====================================================
  *
  * Deploy this in your Google Sheet:
@@ -20,7 +20,33 @@
  * ---------
  *   GET  ?action=pending   →  list of SPOCs with pending entries
  *                            (filtered to Finance Remark = "Please check my remark")
+ *   GET  ?action=version   →  { ok, version, bulk } — quick check that the
+ *                            latest code is the one that's deployed
  *   POST  body = JSON      →  appends a new submission to the sheet
+ *                            - single entry (old format)   → 1 row
+ *                            - with entries: [ ... ]       → 1 row per App ID line
+ *
+ * v3 changes
+ * ----------
+ *   - Bulk submissions. The payload may carry
+ *       entries: [{ app_id, amount, payment_date, utr }, ...]
+ *     The shared fields (email, method, received_from, source, payment_type,
+ *     spoc_remark) are copied onto every row, so the sheet layout is exactly
+ *     the same as before: one row = one App ID.
+ *   - All-or-nothing: every line is validated first. If any line is wrong,
+ *     nothing is written and the error says which line ("Line 3: ...").
+ *   - The old single-entry format still works exactly as before.
+ *   - Writes take a script lock, so two SPOCs submitting at the same second
+ *     can never land on the same row.
+ *   - The script only ever writes columns A–M (HEADERS below). Columns the
+ *     finance team added to the right (PAY ID … LENDER) are never touched.
+ *
+ * v3.1 changes
+ * ------------
+ *   - New rows go right after the last row that has a Timestamp (column A),
+ *     not after the last row with anything in it. Formulas the finance team
+ *     drags down in their columns (e.g. LENDER in column X) no longer push
+ *     submissions to the bottom of the sheet.
  *
  * v2 changes
  * ----------
@@ -70,6 +96,11 @@ const PENDING_FINANCE_REMARK = 'PLEASE CHECK MY REMARK';
 const CACHE_KEY = 'pending_v2';
 const CACHE_TTL_SEC = 30;
 
+// v3 — bulk submissions
+const SCRIPT_VERSION = 3;
+const MAX_BATCH_ROWS = 100;   // max App ID lines in one submission
+const LOCK_WAIT_MS   = 30000; // how long a write waits if another write is in progress
+
 
 // ============================================================
 // HTTP HANDLERS
@@ -79,6 +110,9 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) || 'pending';
     if (action === 'pending') {
       return jsonOut_({ ok: true, data: getPendingCached_() });
+    }
+    if (action === 'version') {
+      return jsonOut_({ ok: true, version: SCRIPT_VERSION, bulk: true, max_rows: MAX_BATCH_ROWS });
     }
     return jsonOut_({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
@@ -92,12 +126,27 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: 'Empty request body' });
     }
     const data = JSON.parse(e.postData.contents);
-    const rowNumber = appendSubmission_(data);
+
+    let result;
+    if (Array.isArray(data.entries)) {
+      // v3 bulk: one row per App ID line
+      const rowNumbers = appendBatch_(data);
+      result = {
+        ok: true,
+        ids: rowNumbers,
+        count: rowNumbers.length,
+        first: rowNumbers[0],
+        last: rowNumbers[rowNumbers.length - 1]
+      };
+    } else {
+      // Single entry — same request/response as v2
+      result = { ok: true, id: appendSubmission_(data) };
+    }
 
     // Bust the cache so the next pending fetch sees this row's state correctly.
     invalidatePendingCache_();
 
-    return jsonOut_({ ok: true, id: rowNumber });
+    return jsonOut_(result);
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err && err.message || err) });
   }
@@ -178,10 +227,84 @@ function getPending_() {
 /**
  * Appends one submission row to the sheet.
  * Returns the row number it was written to.
+ * (Same behaviour as v2 — now runs under a lock.)
  */
 function appendSubmission_(data) {
   const sheet = getOrCreateSheet_();
+  const row = buildRow_(data, new Date());
+  return writeRows_(sheet, [row])[0];
+}
 
+/**
+ * v3.1 — first free row for a new submission = the row after the last
+ * row that has a Timestamp (column A).
+ *
+ * Why not appendRow()/getLastRow(): those look at EVERY column. When the
+ * finance team drags a formula (e.g. the LENDER lookup in column X) down
+ * past the data, the script used to skip all those rows and write at the
+ * very bottom, leaving a big gap. Looking only at column A keeps entries
+ * continuous, and new rows land on the pre-filled formula rows.
+ */
+function nextFormRow_(sheet) {
+  const maxRows = sheet.getMaxRows();
+  const bottom = sheet.getRange(maxRows, 1);
+  if (bottom.getValue() !== '') return maxRows + 1;   // column A filled to the very end
+  const last = bottom.getNextDataCell(SpreadsheetApp.Direction.UP).getRow();  // like Ctrl+↑
+  return Math.max(last, 1) + 1;
+}
+
+/**
+ * Writes rows (13 columns, A–M) starting at nextFormRow_(), under the lock.
+ * Returns the row numbers written.
+ */
+function writeRows_(sheet, rows) {
+  return withLock_(function () {
+    const start = nextFormRow_(sheet);
+    const missing = start + rows.length - 1 - sheet.getMaxRows();
+    if (missing > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missing);
+
+    // Writes only columns A–M; finance columns to the right are untouched.
+    sheet.getRange(start, 1, rows.length, HEADERS.length).setValues(rows);
+    SpreadsheetApp.flush();
+    return rows.map(function (_, i) { return start + i; });
+  });
+}
+
+/**
+ * v3 — appends a bulk submission: one row per entry in data.entries.
+ * Shared fields on `data` are copied onto every row.
+ * Validates ALL lines before writing anything (all-or-nothing).
+ * Returns the row numbers written, in order.
+ */
+function appendBatch_(data) {
+  const entries = data.entries;
+  if (!entries.length) {
+    throw new Error('No payment lines in the submission');
+  }
+  if (entries.length > MAX_BATCH_ROWS) {
+    throw new Error('Too many lines (' + entries.length + '). Max ' +
+                    MAX_BATCH_ROWS + ' per submission.');
+  }
+
+  const now = new Date();   // same Timestamp on every row of one bulk submission
+  const rows = entries.map(function (entry, i) {
+    const merged = Object.assign({}, data, entry || {});
+    delete merged.entries;
+    try {
+      return buildRow_(merged, now);
+    } catch (err) {
+      throw new Error('Line ' + (i + 1) + ': ' + err.message);
+    }
+  });
+
+  return writeRows_(getOrCreateSheet_(), rows);
+}
+
+/**
+ * Validates one submission and returns the 13-column row for the sheet.
+ * Validation rules are unchanged from v2.
+ */
+function buildRow_(data, timestamp) {
   // Light server-side validation — never trust the client.
   const required = ['email', 'payment_date', 'app_id', 'amount',
                     'method', 'utr', 'received_from', 'source', 'payment_type'];
@@ -196,8 +319,8 @@ function appendSubmission_(data) {
     throw new Error('Invalid amount');
   }
 
-  const row = [
-    new Date(),                           // Timestamp (server clock)
+  return [
+    timestamp,                            // Timestamp (server clock)
     String(data.email).trim().toLowerCase(),
     data.payment_date,                    // YYYY-MM-DD string from <input type=date>
     String(data.app_id).trim(),
@@ -211,9 +334,22 @@ function appendSubmission_(data) {
     '',  // Finance Remark — empty initially, finance fills later
     ''   // Finance Team Remark — empty initially
   ];
+}
 
-  sheet.appendRow(row);
-  return sheet.getLastRow();
+/**
+ * Runs fn() while holding the script lock, so concurrent submissions
+ * never write to the same row.
+ */
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_WAIT_MS)) {
+    throw new Error('Sheet is busy — please submit again in a few seconds');
+  }
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 
