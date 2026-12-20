@@ -477,7 +477,7 @@ body::after {
 .input:focus, .select:focus, .textarea:focus {
   border-color: var(--gq);
   box-shadow: 0 0 0 3.5px var(--gq-ring);
-  background: var(--surface);
+  background-color: var(--surface);
 }
 .input.mono, .utr-input { font-family: var(--mono); font-size: 13px; letter-spacing: -0.01em; }
 
@@ -736,13 +736,38 @@ body::after {
   background: var(--surface);
   overflow: hidden;
 }
+/* v3.4 — one line = App ID | Amount | Date | Method | UTR | Received From | Source A/C | Payment Type */
 .pay-head, .pay-row {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(118px, 0.8fr) minmax(0, 1.3fr) 32px;
-  gap: 10px;
+  grid-template-columns:
+    24px minmax(92px, 1fr) minmax(100px, 1fr) minmax(132px, 1.05fr) minmax(86px, .7fr)
+    minmax(124px, 1.15fr) minmax(94px, .8fr) minmax(130px, 1.05fr) minmax(124px, 1.15fr) 28px;
+  gap: 6px 8px;
   align-items: center;
   padding: 10px 12px;
 }
+.pay-head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pay-row {
+  grid-template-areas:
+    "num app amt   date  meth  utr   from  src   type  del"
+    ".   .   words words words words words words words .";
+}
+.pay-num { grid-area: num; }
+.pay-del { grid-area: del; }
+.pay-cell.c-app  { grid-area: app; }
+.pay-cell.c-amt  { grid-area: amt; }
+.pay-cell.c-date { grid-area: date; }
+.pay-cell.c-meth { grid-area: meth; }
+.pay-cell.c-utr  { grid-area: utr; }
+.pay-cell.c-from { grid-area: from; }
+.pay-cell.c-src  { grid-area: src; }
+.pay-cell.c-type { grid-area: type; }
+.pay-row > .amt-words { grid-area: words; margin-top: 0; }
+/* compact cells so 8 fields fit on one line */
+.pay-cell .input { font-size: 13.5px; padding-left: 10px; padding-right: 10px; }
+.pay-cell .input-wrap .input { padding-left: 27px; }
+.pay-cell .input-wrap .pfx { left: 11px; }
+.pay-cell .select { padding-left: 10px; padding-right: 26px; background-position: right 8px center; }
 .pay-head {
   padding: 8px 12px;
   background: var(--surface-2);
@@ -757,7 +782,7 @@ body::after {
 .pay-row { animation: rowSlide .22s var(--ease-out) both; align-items: start; }
 .pay-row .pay-num { margin-top: 9px; }
 .pay-row .pay-del { margin-top: 5px; }
-.pay-cell .select { width: 100%; padding-top: 9px; padding-bottom: 9px; font-weight: 600; font-size: 13px; }
+.pay-cell .select { width: 100%; padding-top: 9px; padding-bottom: 9px; font-weight: 600; font-size: 12.5px; text-overflow: ellipsis; }
 .pay-cell .select:invalid { color: var(--ink-4); font-weight: 500; }
 .pay-cell.is-err .select {
   border-color: var(--err);
@@ -846,21 +871,19 @@ body::after {
 .pay-total { font-size: 12px; color: var(--ink-3); }
 .pay-total strong { font-family: var(--mono); font-size: 13px; color: var(--ink); font-weight: 500; }
 
-@media (max-width: 820px) {
+/* laptops: the line wraps into two tiers, labels above each box */
+@media (max-width: 1180px) {
   .pay-head { display: none; }
   .pay-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "num del" "app amt" "date meth" "utr utr";
-    gap: 10px 12px;
-    padding: 12px;
+    grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) minmax(132px, 1fr) minmax(0, .8fr) minmax(0, 1.3fr) 28px;
+    grid-template-areas:
+      "num app   amt   date  meth  utr   del"
+      ".   words words words words words ."
+      ".   from  src   src   type  type  .";
+    gap: 8px 10px;
   }
-  .pay-num { grid-area: num; }
-  .pay-del { grid-area: del; justify-self: end; }
-  .pay-cell.c-app  { grid-area: app; }
-  .pay-cell.c-amt  { grid-area: amt; }
-  .pay-cell.c-date { grid-area: date; }
-  .pay-cell.c-meth { grid-area: meth; }
-  .pay-cell.c-utr  { grid-area: utr; }
+  .pay-row .pay-num { margin-top: 30px; }
+  .pay-row .pay-del { margin-top: 26px; }
   .pay-cell::before {
     content: attr(data-label);
     display: block;
@@ -868,11 +891,26 @@ body::after {
     font-weight: 600;
     color: var(--ink-2);
     margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
-@media (max-width: 440px) {
-  .pay-row { grid-template-areas: "num del" "app app" "amt amt" "date date" "meth meth" "utr utr"; }
+/* phones: one card per line */
+@media (max-width: 820px) {
+  .pay-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "num del" "app amt" "words words" "date meth" "utr utr" "from src" "type type";
+    gap: 10px 12px;
+    padding: 12px;
+  }
+  .pay-row .pay-num, .pay-row .pay-del { margin-top: 0; }
+  .pay-del { justify-self: end; }
 }
+@media (max-width: 440px) {
+  .pay-row { grid-template-areas: "num del" "app app" "amt amt" "words words" "date date" "meth meth" "utr utr" "from from" "src src" "type type"; }
+}
+
 
 /* ================================================================
    FORM ACTIONS BAR
@@ -1399,6 +1437,9 @@ body::after {
                   <span>Payment Date <span class="req">*</span></span>
                   <span>Method <span class="req">*</span></span>
                   <span>UTR / Bank Reference <span class="req">*</span></span>
+                  <span>Received From <span class="req">*</span></span>
+                  <span>Source A/C <span class="req">*</span></span>
+                  <span>Payment Type <span class="req">*</span></span>
                   <span></span>
                 </div>
                 <div id="pay-rows"></div>
@@ -1410,115 +1451,19 @@ body::after {
                   <span class="pay-total"><span id="pay-count">1 line</span> · Total <strong id="pay-total">₹0</strong></span>
                 </div>
               </div>
-              <span class="pay-tip"><strong>Bulk from Excel:</strong> copy the App ID and Amount columns (Date, Method &amp; UTR optional, in this order) → click an App ID box → <kbd>Ctrl</kbd>+<kbd>V</kbd>. One line is created per Excel row.</span>
-              <span class="field-hint">One line per App ID. A new line copies the Payment Date, Method &amp; UTR from the line above — change only what's different. Choosing a Method or typing a UTR also fills the empty lines below. Amount in INR (commas are removed automatically). Payment Date = date the funds hit the account. For cheques, use the cheque number as UTR.</span>
-              <span class="field-err">Fix the highlighted cells — App ID (min. 3 chars), Amount &gt; 0, Date not in the future, Method, UTR (min. 4 chars)</span>
+              <span class="pay-tip"><strong>Bulk from Excel:</strong> copy the App ID and Amount columns (Date, Method, UTR, Received From, Source, Payment Type optional, in this order) → click an App ID box → <kbd>Ctrl</kbd>+<kbd>V</kbd>. One line is created per Excel row.</span>
+              <span class="field-hint">One line per App ID. A new line copies the Payment Date, Method, UTR, Received From, Source Account &amp; Payment Type from the line above — change only what's different. Choosing a dropdown or typing a UTR also fills the empty boxes below. Amount in INR (commas are removed automatically). Payment Date = date the funds hit the account. For cheques, use the cheque number as UTR.</span>
+              <span class="field-err">Fix the highlighted cells — App ID (min. 3 chars), Amount &gt; 0, Date not in the future, UTR (min. 4 chars), and every dropdown</span>
             </div>
           </div>
 
-          <!-- Section 3: Classification -->
+          <!-- Section 3: Remark (Received From, Source Account, Payment Type moved into each line in v3.4) -->
           <div class="form-section">
             <div class="section-head">
               <div class="section-num">3</div>
-              <div class="section-title">Classification</div>
+              <div class="section-title">Remark</div>
             </div>
             <div class="field-grid">
-
-              <!-- Received From -->
-              <div class="field field-full" id="f-received_from">
-                <div class="label">
-                  <span class="label-text">Payment Received From <span class="req">*</span></span>
-                </div>
-                <div class="tile-group" role="radiogroup" aria-label="Payment received from">
-                  <label class="tile-card">
-                    <input type="radio" name="received_from" value="Institute" required>
-                    <div class="tile-icon" aria-hidden="true">
-                      <svg viewBox="0 0 20 20" fill="none">
-                        <path d="M3 17h14M3 17V8.5L10 5l7 3.5V17M7 17v-5h2v5M11 17v-5h2v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </div>
-                    <div class="tile-body">
-                      <div class="tile-title">Institute</div>
-                      <div class="tile-sub">Education partner sent funds</div>
-                    </div>
-                  </label>
-                  <label class="tile-card">
-                    <input type="radio" name="received_from" value="Parent">
-                    <div class="tile-icon" aria-hidden="true">
-                      <svg viewBox="0 0 20 20" fill="none">
-                        <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/>
-                        <path d="M4 17c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                      </svg>
-                    </div>
-                    <div class="tile-body">
-                      <div class="tile-title">Parent</div>
-                      <div class="tile-sub">Customer / parent paid direct</div>
-                    </div>
-                  </label>
-                </div>
-                <span class="field-hint">Who sent the payment.</span>
-                <span class="field-err">Select a payment source</span>
-              </div>
-
-              <!-- Source Account -->
-              <div class="field field-full" id="f-source">
-                <div class="label">
-                  <span class="label-text">Source Account <span class="req">*</span></span>
-                </div>
-                <div class="acct-group" role="radiogroup" aria-label="Source account">
-                  <label class="acct-card">
-                    <input type="radio" name="source" value="RAZORPAY 2223002469792255" required>
-                    <div class="acct-head">
-                      <span class="acct-tag">RAZORPAY</span>
-                      <span class="acct-radio" aria-hidden="true"></span>
-                    </div>
-                    <div class="acct-title">2223002469792255</div>
-                    <div class="acct-sub">Razorpay A/C</div>
-                  </label>
-                  <label class="acct-card">
-                    <input type="radio" name="source" value="YES BANK 045163700000630">
-                    <div class="acct-head">
-                      <span class="acct-tag">YES BANK</span>
-                      <span class="acct-radio" aria-hidden="true"></span>
-                    </div>
-                    <div class="acct-title">045163700000630</div>
-                    <div class="acct-sub">Yes Bank A/C</div>
-                  </label>
-                  <label class="acct-card">
-                    <input type="radio" name="source" value="Direct Lender">
-                    <div class="acct-head">
-                      <span class="acct-tag">DIRECT</span>
-                      <span class="acct-radio" aria-hidden="true"></span>
-                    </div>
-                    <div class="acct-title">Direct Lender</div>
-                    <div class="acct-sub">No bank account</div>
-                  </label>
-                </div>
-                <span class="field-hint">Account where money was credited.</span>
-                <span class="field-err">Select a source account</span>
-              </div>
-
-              <!-- Payment Type -->
-              <div class="field field-full" id="f-payment_type">
-                <div class="label">
-                  <span class="label-text">Payment Type <span class="req">*</span></span>
-                </div>
-                <div class="chip-group" role="radiogroup" aria-label="Payment type">
-                  <label class="chip"><input type="radio" name="payment_type" value="EMI" required>EMI</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="DROPOUT">DROPOUT</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="FORECLOSURE">FORECLOSURE</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="POS ZERO">POS ZERO</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="BOUNCE CHARGES">BOUNCE CHARGES</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="MANDATE CHARGES">MANDATE CHARGES</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="EXTRA AMOUNT">EXTRA AMOUNT</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="EXCESS AMOUNT FROM INSTITUTE AS EMI">EXCESS AMOUNT FROM INSTITUTE AS EMI</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="CONSIDER AS EMI">CONSIDER AS EMI</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="OTHER CHARGES">OTHER CHARGES</label>
-                  <label class="chip"><input type="radio" name="payment_type" value="DOUBLE DISB CASE">DOUBLE DISB CASE</label>
-                </div>
-                <span class="field-hint">Category that best describes this payment. Received From, Source Account and Payment Type apply to every line — if lines differ, submit them separately.</span>
-                <span class="field-err">Select a payment type</span>
-              </div>
 
               <!-- SPOC Remark -->
               <div class="field field-full">
@@ -1635,14 +1580,21 @@ function formatDateDDMonYY(input) {
    ============================================================ */
 // Shared fields (one value for the whole submission)
 const RULES = {
-  email:        v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
-  received_from:v => v.length > 0,
-  source:       v => v.length > 0,
-  payment_type: v => v.length > 0
+  email:        v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())
 };
 
 // v3.3 — payment method is chosen per line
 const METHODS = ['NEFT', 'UPI', 'IMPS', 'RTGS', 'CHEQUE', 'CASH'];
+// v3.4 — Received From, Source Account and Payment Type are chosen per line too.
+// `value` is exactly what goes into the sheet (same as the old radio buttons).
+const RECEIVED_FROM = ['Institute', 'Parent'];
+const SOURCES = [
+  { value: 'RAZORPAY 2223002469792255', label: 'Razorpay ·2255', keys: ['razorpay'] },
+  { value: 'YES BANK 045163700000630',  label: 'Yes Bank ·0630', keys: ['yes bank', 'yesbank'] },
+  { value: 'Direct Lender',             label: 'Direct Lender',  keys: ['direct', 'direct lender'] }
+];
+const PAYMENT_TYPES = ['EMI', 'DROPOUT', 'FORECLOSURE', 'POS ZERO', 'BOUNCE CHARGES', 'MANDATE CHARGES',
+  'EXTRA AMOUNT', 'EXCESS AMOUNT FROM INSTITUTE AS EMI', 'CONSIDER AS EMI', 'OTHER CHARGES', 'DOUBLE DISB CASE'];
 
 // Per-line fields — applied to every App ID line
 const ROW_RULES = {
@@ -1650,7 +1602,10 @@ const ROW_RULES = {
   amount:       v => { const c = cleanAmount(v); return /^\d+(\.\d+)?$/.test(c) && parseFloat(c) > 0; },
   payment_date: v => !!v && v <= todayStr(),
   method:       v => METHODS.includes(v),
-  utr:          v => v.trim().length >= 4
+  utr:          v => v.trim().length >= 4,
+  received_from:v => RECEIVED_FROM.includes(v),
+  source:       v => SOURCES.some(o => o.value === v),
+  payment_type: v => PAYMENT_TYPES.includes(v)
 };
 
 function setErr(name, has) {
@@ -1714,10 +1669,23 @@ function updateWords(row) {
    ============================================================ */
 const payRows = () => $$('#pay-rows .pay-row');
 const cellVal = (row, k) => row.querySelector(`[data-k="${k}"]`).value;
-const METHOD_OPTIONS = '<option value="" selected disabled hidden>Select</option>' +
-                       METHODS.map(m => `<option value="${m}">${m}</option>`).join('');
+// Dropdowns inside each line: [value, label] pairs
+const LINE_SELECTS = {
+  method:        { label: 'Payment method', opts: METHODS.map(m => [m, m]) },
+  received_from: { label: 'Payment received from', opts: RECEIVED_FROM.map(x => [x, x]) },
+  source:        { label: 'Source account', opts: SOURCES.map(o => [o.value, o.label]) },
+  payment_type:  { label: 'Payment type', opts: PAYMENT_TYPES.map(x => [x, x]) }
+};
+const selectHtml = k =>
+  `<select class="select" data-k="${k}" required aria-label="${LINE_SELECTS[k].label}">` +
+  `<option value="" selected disabled hidden>Select</option>` +
+  LINE_SELECTS[k].opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') + `</select>`;
+// What a new line copies from the line above
+const COPY_KEYS = ['payment_date', 'method', 'utr', 'received_from', 'source', 'payment_type'];
+// Full text on hover (long payment types are cut off in the narrow box)
+const syncTitle = sel => { sel.title = sel.value || ''; };
 
-function makeRow({ payment_date = '', utr = '', method = '' } = {}) {
+function makeRow(copy = {}) {
   const row = document.createElement('div');
   row.className = 'pay-row';
   row.innerHTML = `
@@ -1730,27 +1698,35 @@ function makeRow({ payment_date = '', utr = '', method = '' } = {}) {
         <span class="pfx">₹</span>
         <input class="input mono" type="text" inputmode="decimal" data-k="amount" placeholder="0.00" autocomplete="off" aria-label="Amount in rupees">
       </div>
-      <div class="amt-words" aria-live="polite"></div>
     </div>
     <div class="pay-cell c-date" data-label="Payment Date *">
       <input class="input" type="date" data-k="payment_date" aria-label="Payment date">
     </div>
-    <div class="pay-cell c-meth" data-label="Method *">
-      <select class="select" data-k="method" required aria-label="Payment method">${METHOD_OPTIONS}</select>
-    </div>
+    <div class="pay-cell c-meth" data-label="Method *">${selectHtml('method')}</div>
     <div class="pay-cell c-utr" data-label="UTR / Bank Reference *">
       <input class="input utr-input" type="text" data-k="utr" placeholder="e.g. SBIN423456789012" autocomplete="off" aria-label="UTR or bank reference">
     </div>
+    <div class="pay-cell c-from" data-label="Received From *">${selectHtml('received_from')}</div>
+    <div class="pay-cell c-src" data-label="Source Account *">${selectHtml('source')}</div>
+    <div class="pay-cell c-type" data-label="Payment Type *">${selectHtml('payment_type')}</div>
     <button type="button" class="pay-del" title="Remove this line" aria-label="Remove this line">
       <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>`;
+    </button>
+    <div class="amt-words" aria-live="polite"></div>`;
   const date = row.querySelector('[data-k="payment_date"]');
   date.max = todayStr();
-  date.value = payment_date;
-  row.querySelector('[data-k="method"]').value = METHODS.includes(method) ? method : '';
-  row.querySelector('[data-k="utr"]').value = utr;
+  date.value = copy.payment_date || '';
+  row.querySelector('[data-k="utr"]').value = copy.utr || '';
+  Object.keys(LINE_SELECTS).forEach(k => {
+    const sel = row.querySelector(`[data-k="${k}"]`);
+    sel.value = ROW_RULES[k](copy[k] || '') ? copy[k] : '';
+    syncTitle(sel);
+  });
   return row;
 }
+// Values of the copied columns from a line (or defaults when there is none)
+const copyOf = row => Object.fromEntries(COPY_KEYS.map(k =>
+  [k, row ? cellVal(row, k) : (k === 'payment_date' ? todayStr() : '')]));
 
 function submitLabel() {
   const n = payRows().length;
@@ -1812,12 +1788,7 @@ $('#add-row-btn').addEventListener('click', () => {
     showToast({ title: `Max ${CONFIG.MAX_ROWS} lines per submission`, body: 'Submit these first, then add the rest in a new submission.', type: 'err' });
     return;
   }
-  const last = rows[rows.length - 1];
-  const row = makeRow({
-    payment_date: last ? cellVal(last, 'payment_date') : todayStr(),
-    method:       last ? cellVal(last, 'method') : '',
-    utr:          last ? cellVal(last, 'utr') : ''
-  });
+  const row = makeRow(copyOf(rows[rows.length - 1]));
   $('#pay-rows').appendChild(row);
   refreshRows();
   row.querySelector('[data-k="app_id"]').focus();
@@ -1842,10 +1813,15 @@ $('#pay-rows').addEventListener('input', e => {
   }
   if (inp.dataset.k === 'amount') { updateWords(inp.closest('.pay-row')); refreshRows(); }
 });
-// Choosing a Method fills the empty Method boxes below (bulk transfers usually share one method)
+// Choosing a dropdown value fills the EMPTY boxes of that column below (bulk transfers usually share them)
 $('#pay-rows').addEventListener('change', e => {
-  const sel = e.target.closest('[data-k="method"]');
-  if (sel && sel.value) fillBelow(sel.closest('.pay-row'), 'method', sel.value);
+  const sel = e.target.closest('select[data-k]');
+  if (!sel) return;
+  syncTitle(sel);
+  if (sel.value) {
+    fillBelow(sel.closest('.pay-row'), sel.dataset.k, sel.value);
+    payRows().forEach(r => syncTitle(r.querySelector(`[data-k="${sel.dataset.k}"]`)));
+  }
 });
 $('#pay-rows').addEventListener('focusout', e => {
   const inp = e.target.closest('[data-k]');
@@ -1870,7 +1846,7 @@ $('#pay-rows').addEventListener('focusout', e => {
    App ID → Amount → Payment Date → Method → UTR. Date and Method are
    optional in the paste: a value that isn't a date / method goes to the
    next column, so "App ID | Amount | UTR" also works. Lines are added as needed. */
-const PAY_COLS = ['app_id', 'amount', 'payment_date', 'method', 'utr'];
+const PAY_COLS = ['app_id', 'amount', 'payment_date', 'method', 'utr', 'received_from', 'source', 'payment_type'];
 const MONTHS3  = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const asMethod = v => { const u = String(v).trim().toUpperCase(); return METHODS.includes(u) ? u : ''; };
 
@@ -1896,7 +1872,19 @@ function toIsoDate(v) {
   }
   return '';
 }
-const fitsCol = (k, v) => k === 'payment_date' ? !!toIsoDate(v) : k === 'method' ? !!asMethod(v) : true;
+const asReceived = v => RECEIVED_FROM.find(x => x.toLowerCase() === String(v).trim().toLowerCase()) || '';
+const asSource = v => {
+  const s = String(v).trim().toLowerCase().replace(/\s+/g, ' ');
+  const hit = SOURCES.find(o => o.value.toLowerCase() === s || o.keys.some(k => s === k || s.startsWith(k + ' ')));
+  return hit ? hit.value : '';
+};
+const asType = v => { const u = String(v).trim().toUpperCase().replace(/\s+/g, ' '); return PAYMENT_TYPES.includes(u) ? u : ''; };
+const PARSE = { payment_date: toIsoDate, method: asMethod, received_from: asReceived, source: asSource, payment_type: asType };
+const isLabel = v => !!(asMethod(v) || asReceived(v) || asSource(v) || asType(v));
+// Every column after Amount is optional in a paste: a value that doesn't fit moves on to the next column.
+// UTR takes any text except a known dropdown label.
+const fitsCol = (k, v) => PARSE[k] ? !!PARSE[k](v) : k === 'utr' ? !isLabel(v) : true;
+const OPTIONAL_COLS = new Set(['payment_date', 'method', 'utr', 'received_from', 'source', 'payment_type']);
 
 function pasteGrid(startInp, text) {
   let grid = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n')
@@ -1919,22 +1907,20 @@ function pasteGrid(startInp, text) {
     let row = payRows()[startRow + i];
     if (!row) {
       const prev = payRows()[startRow + i - 1];
-      row = makeRow({ payment_date: prev ? cellVal(prev, 'payment_date') : todayStr(),
-                      method:       prev ? cellVal(prev, 'method') : '',
-                      utr:          prev ? cellVal(prev, 'utr') : '' });
+      row = makeRow(copyOf(prev));
       $('#pay-rows').appendChild(row);
     }
     let p = startCol;
     cells.forEach(val => {
       // optional columns: a value that isn't a date / method moves on to the next column
-      while (val !== '' && (PAY_COLS[p] === 'payment_date' || PAY_COLS[p] === 'method') && !fitsCol(PAY_COLS[p], val)) p++;
+      while (val !== '' && OPTIONAL_COLS.has(PAY_COLS[p]) && !fitsCol(PAY_COLS[p], val)) p++;
       const k = PAY_COLS[p++];
       if (!k) return;                                   // extra columns are ignored
       const inp = row.querySelector(`[data-k="${k}"]`);
       inp.value = k === 'amount' ? cleanAmount(val)
-                : k === 'payment_date' ? (toIsoDate(val) || inp.value)
-                : k === 'method' ? (asMethod(val) || inp.value)
+                : PARSE[k] ? (PARSE[k](val) || inp.value)
                 : val;
+      if (inp.tagName === 'SELECT') syncTitle(inp);
       const good = ROW_RULES[k](inp.value);
       inp.closest('.pay-cell').classList.toggle('is-err', !good);
       if (!good) bad++;
@@ -1948,7 +1934,7 @@ function pasteGrid(startInp, text) {
   showToast({
     title: `${grid.length} ${grid.length === 1 ? 'line' : 'lines'} pasted · Total ${total}`,
     body: (cut ? `Only the first ${room} rows fit (max ${CONFIG.MAX_ROWS} lines per submission). ` : '') +
-          (bad ? `${bad} cell(s) need a fix — they're highlighted.` : 'Check the lines, then pick Method and fill UTR if they weren\'t in the paste.'),
+          (bad ? `${bad} cell(s) need a fix — they're highlighted.` : 'Check the lines, then fill any dropdowns and UTR that weren\'t in the paste.'),
     type: cut || bad ? 'err' : 'ok',
     ms: 6000
   });
@@ -1956,7 +1942,7 @@ function pasteGrid(startInp, text) {
 
 $('#pay-rows').addEventListener('paste', e => {
   const inp = e.target.closest('[data-k]');
-  if (!inp || inp.dataset.k === 'payment_date' || inp.dataset.k === 'method') return;
+  if (!inp || inp.tagName === 'SELECT' || inp.dataset.k === 'payment_date') return;
   const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
   const trimmed = text.replace(/[\r\n]+$/, '');
   if (/[\t\n]/.test(trimmed)) {             // several cells → spread over lines/columns
@@ -2061,7 +2047,10 @@ $('#payment-form').addEventListener('submit', async e => {
     amount:       cleanAmount(cellVal(r, 'amount')),
     payment_date: formatDateDDMonYY(cellVal(r, 'payment_date')),
     method:       cellVal(r, 'method'),             // v3.3: per line
-    utr:          cellVal(r, 'utr').trim()
+    utr:          cellVal(r, 'utr').trim(),
+    received_from:cellVal(r, 'received_from'),      // v3.4: per line
+    source:       cellVal(r, 'source'),
+    payment_type: cellVal(r, 'payment_type')
   }));
   const totalAmt = entries.reduce((s, x) => s + parseFloat(x.amount), 0);
   data.timestamp = formatDateDDMonYY(new Date());
