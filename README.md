@@ -16,6 +16,17 @@ This is the deployment guide for the Payment Updation Automated Form. The system
 
 ---
 
+## What's new in v3.4
+
+- **Received From, Source Account and Payment Type are chosen per line too.** A line is now `App ID | Amount | Payment Date | Method | UTR | Received From | Source A/C | Payment Type`. One submission can mix Institute/Parent, Razorpay/Yes Bank/Direct Lender and any payment types.
+- The old **Classification** section is gone. Section 3 is now **Remark** (SPOC Remark, still one per submission).
+- A new line copies all of these from the line above. Choosing a value in any dropdown fills the **empty** boxes of that column below; filled boxes are never overwritten.
+- Values sent to the sheet are exactly the same as before (`Institute`, `RAZORPAY 2223002469792255`, `YES BANK 045163700000630`, `Direct Lender`, `DROPOUT`, …). The dropdown shows a short label (e.g. `Razorpay ·2255`); hover a dropdown to see the full value.
+- **Layout:** wide screens (about 1200px and up) show all 8 fields on one line. Laptops show two tiers per line (classification on the second tier). Phones show one card per line.
+- **Excel paste** understands the extra columns: `App ID | Amount | Date | Method | UTR | Received From | Source | Payment Type`. Every column after Amount is optional, and a value that doesn't fit a column moves on to the next one. Source can be written as `Razorpay`, `Yes Bank`, `Direct` or the full account text.
+- **Fix:** a dropdown's arrow no longer disappears while it's focused.
+- **No backend change needed.** These values travel in the same `received_from`, `source` and `payment_type` fields as before, now per line. They work with the live Apps Script (Version 4) and with Code.gs v3/v3.1.
+
 ## What's new in v3.3
 
 - **Method is chosen per line.** Each line is now `App ID | Amount | Payment Date | Method | UTR`. One submission can mix NEFT, UPI, IMPS, RTGS, CHEQUE and CASH. A new line copies the Method from the line above, and choosing a Method fills the empty Method boxes below. Filled boxes are never overwritten.
@@ -34,7 +45,7 @@ This is the deployment guide for the Payment Updation Automated Form. The system
 - **Payment Details is now a line table.** Each line is `App ID | Amount | Payment Date | UTR` in one row (Method was added to the line in v3.3).
 - **Bulk transfers:** click **+ Add another App ID** to add more lines. A new line copies the Payment Date and UTR from the line above, so for one institute transfer covering many students you only type App ID + Amount. Max 50 lines per submission.
 - **Running total** under the lines (`3 lines · Total ₹3,43,050.5`). Match it against the bank credit before you submit.
-- **Shared fields** (SPOC Email, Received From, Source Account, Payment Type, SPOC Remark) apply to every line. If lines need different values, submit them separately. (Method is per line since v3.3.)
+- **Shared fields:** SPOC Email and SPOC Remark apply to every line. (Method is per line since v3.3; Received From, Source Account and Payment Type since v3.4.)
 - **Sheet layout is unchanged.** Each line becomes its own row (one row = one App ID), so finance columns, lookups and the mail flow work as before. All rows from one bulk submission share the same Timestamp.
 - **Works with any deployed Code.gs.** On submit, the page asks the script `?action=version`:
   - **Code.gs v3 deployed** → all lines go in one request, all-or-nothing. If one line is wrong, nothing is saved and the error names the line (`Line 3: Invalid amount`).
@@ -137,7 +148,7 @@ Save the file.
    - `{"ok":false,"error":"Unknown action: version"}` → older Code.gs is live. Form and bulk still work (bulk = line by line).
    - `{"status":"success","message":"GrayQuest auto-send is live"}` → **broken**: AUTO MAIL's handler is answering. Roll back (see Common gotchas).
 2. **Single line:** submit a test entry with one line. Confirm one new row appears in the sheet.
-3. **Bulk:** add 2–3 lines with **+ Add another App ID** and submit. The toast should say e.g. `3 payments recorded · Saved at rows 1827–1829`. Confirm one row per App ID, with the same Timestamp, Source and Payment Type on each, and each line's own Method.
+3. **Bulk:** add 2–3 lines with **+ Add another App ID** and submit. The toast should say e.g. `3 payments recorded · Saved at rows 1827–1829`. Confirm one row per App ID, each with its own Method, Received From, Source Account and Payment Type.
 4. **Validation:** leave one line's Amount empty and submit. The cell turns red and nothing is posted.
 5. Delete the test rows from the sheet when done.
 
@@ -163,7 +174,7 @@ The Apps Script writes to and reads from these columns in this order. Don't reor
 | 12 | Finance Remark | Finance team | The trigger column for the right panel |
 | 13 | Finance Team Remark | Finance team | Free-form notes from finance |
 
-One row = one App ID, also for bulk submissions. Rows from one bulk submission share the same SPOC Email, Received From, Source Account, Payment Type and SPOC Remark. Method, Amount, Payment Date and UTR come from each line.
+One row = one App ID, also for bulk submissions. Rows from one bulk submission share the same SPOC Email and SPOC Remark. Everything else (Amount, Payment Date, Method, UTR, Received From, Source Account, Payment Type) comes from each line.
 
 The script only writes columns 1–13 (A–M). Columns the finance team added to the right (PAY ID, A/C NO, IFSC CODE, … Mail Status, Send Mail, LENDER) are never written or cleared by the script.
 
