@@ -12,35 +12,35 @@
 <style>
 /* ================================================================
    GRAYQUEST DESIGN SYSTEM
-   Brand color: #3e52ce (Indigo)
+   Brand color: #8b1e3f (Maroon / wine) — v3.3; was #3e52ce (Indigo)
    Theme: Premium EdTech Fintech — Clean, Trustworthy, Modern
    ================================================================ */
 :root {
-  /* Brand */
-  --gq:          #3e52ce;
-  --gq-dark:     #2d3faa;
-  --gq-deeper:   #1e2d8a;
-  --gq-light:    #6374d8;
-  --gq-pale:     #e8ebfb;
-  --gq-ghost:    #f2f4fd;
-  --gq-ring:     rgba(62, 82, 206, 0.18);
+  /* Brand — v3.3 maroon theme (wine accent, blush background) */
+  --gq:          #8b1e3f;
+  --gq-dark:     #701632;
+  --gq-deeper:   #551026;
+  --gq-light:    #b24a66;
+  --gq-pale:     #f4dfe4;
+  --gq-ghost:    #fbf3f4;
+  --gq-ring:     rgba(139, 30, 63, 0.18);
 
   /* Surfaces */
-  --bg:          #f6f7fb;
+  --bg:          #f6eeeb;
   --surface:     #ffffff;
-  --surface-2:   #f0f2f9;
-  --surface-3:   #e4e7f4;
+  --surface-2:   #faf4f2;
+  --surface-3:   #f0e4e1;
 
-  /* Neutrals */
-  --ink:         #111827;
-  --ink-2:       #374151;
-  --ink-3:       #6b7280;
-  --ink-4:       #9ca3af;
-  --ink-5:       #d1d5db;
+  /* Neutrals (warm) */
+  --ink:         #2b1a1f;
+  --ink-2:       #4d3a3f;
+  --ink-3:       #7d686d;
+  --ink-4:       #aa979b;
+  --ink-5:       #dccdd0;
 
   /* Borders */
-  --line:        #e5e7eb;
-  --line-strong: #d1d5db;
+  --line:        #eee1de;
+  --line-strong: #dfccc9;
 
   /* Semantic */
   --ok:          #059669;
@@ -57,12 +57,12 @@
 
   /* Elevation */
   --e0: none;
-  --e1: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --e2: 0 1px 3px rgba(17, 24, 39, 0.08), 0 1px 2px rgba(17, 24, 39, 0.04);
-  --e3: 0 4px 12px rgba(17, 24, 39, 0.08), 0 2px 4px rgba(17, 24, 39, 0.04);
-  --e4: 0 10px 24px rgba(17, 24, 39, 0.1), 0 4px 8px rgba(17, 24, 39, 0.04);
-  --e-gq: 0 4px 16px rgba(62, 82, 206, 0.22);
-  --e-gq-lg: 0 8px 28px rgba(62, 82, 206, 0.28);
+  --e1: 0 1px 2px rgba(43, 26, 31, 0.05);
+  --e2: 0 1px 3px rgba(43, 26, 31, 0.07), 0 1px 2px rgba(43, 26, 31, 0.04);
+  --e3: 0 4px 12px rgba(43, 26, 31, 0.08), 0 2px 4px rgba(43, 26, 31, 0.04);
+  --e4: 0 10px 24px rgba(43, 26, 31, 0.1), 0 4px 8px rgba(43, 26, 31, 0.04);
+  --e-gq: 0 4px 16px rgba(139, 30, 63, 0.24);
+  --e-gq-lg: 0 8px 28px rgba(139, 30, 63, 0.3);
 
   /* Radius */
   --r-sm: 6px;
@@ -86,7 +86,7 @@ body {
   font-size: 14px;
   line-height: 1.6;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--bg) linear-gradient(165deg, #f9f2ef 0%, #f4e7e3 55%, #efdcd8 100%) fixed;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   position: relative;
@@ -104,7 +104,7 @@ body::before {
   content: '';
   position: fixed;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(62, 82, 206, 0.065) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(139, 30, 63, 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
   z-index: 0;
@@ -117,8 +117,8 @@ body::after {
   width: 900px;
   height: 900px;
   background: radial-gradient(circle at center,
-    rgba(62, 82, 206, 0.07) 0%,
-    rgba(62, 82, 206, 0.03) 40%,
+    rgba(139, 30, 63, 0.10) 0%,
+    rgba(178, 74, 102, 0.04) 40%,
     transparent 70%);
   pointer-events: none;
   z-index: 0;
@@ -132,10 +132,10 @@ body::after {
   top: 0;
   z-index: 50;
   height: 60px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 251, 250, 0.86);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-bottom: 1px solid rgba(62, 82, 206, 0.1);
+  border-bottom: 1px solid rgba(139, 30, 63, 0.1);
   display: flex;
   align-items: center;
   padding: 0 32px;
@@ -482,7 +482,7 @@ body::after {
 .input.mono, .utr-input { font-family: var(--mono); font-size: 13px; letter-spacing: -0.01em; }
 
 .select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 5L7 9L11 5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='none' stroke='%237d686d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 5L7 9L11 5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 36px;
@@ -738,7 +738,7 @@ body::after {
 }
 .pay-head, .pay-row {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) 32px;
+  grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(118px, 0.8fr) minmax(0, 1.3fr) 32px;
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
@@ -754,7 +754,35 @@ body::after {
   color: var(--ink-3);
 }
 .pay-head .req { color: var(--err); }
-.pay-row { animation: rowSlide .22s var(--ease-out) both; }
+.pay-row { animation: rowSlide .22s var(--ease-out) both; align-items: start; }
+.pay-row .pay-num { margin-top: 9px; }
+.pay-row .pay-del { margin-top: 5px; }
+.pay-cell .select { width: 100%; padding-top: 9px; padding-bottom: 9px; font-weight: 600; font-size: 13px; }
+.pay-cell .select:invalid { color: var(--ink-4); font-weight: 500; }
+.pay-cell.is-err .select {
+  border-color: var(--err);
+  background-color: #fff8f8;
+  animation: shakeField .35s var(--ease);
+}
+.amt-words {
+  margin-top: 4px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+.amt-words:empty { display: none; }
+.amt-words b { font-family: var(--mono); font-weight: 500; color: var(--ink-2); }
+.pay-tip { font-size: 11.5px; color: var(--ink-3); }
+.pay-tip kbd {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink-2);
+}
 .pay-row + .pay-row { border-top: 1px solid var(--line); }
 .pay-num {
   width: 22px; height: 22px;
@@ -822,7 +850,7 @@ body::after {
   .pay-head { display: none; }
   .pay-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "num del" "app amt" "date utr";
+    grid-template-areas: "num del" "app amt" "date meth" "utr utr";
     gap: 10px 12px;
     padding: 12px;
   }
@@ -831,6 +859,7 @@ body::after {
   .pay-cell.c-app  { grid-area: app; }
   .pay-cell.c-amt  { grid-area: amt; }
   .pay-cell.c-date { grid-area: date; }
+  .pay-cell.c-meth { grid-area: meth; }
   .pay-cell.c-utr  { grid-area: utr; }
   .pay-cell::before {
     content: attr(data-label);
@@ -842,7 +871,7 @@ body::after {
   }
 }
 @media (max-width: 440px) {
-  .pay-row { grid-template-areas: "num del" "app app" "amt amt" "date date" "utr utr"; }
+  .pay-row { grid-template-areas: "num del" "app app" "amt amt" "date date" "meth meth" "utr utr"; }
 }
 
 /* ================================================================
@@ -891,7 +920,7 @@ body::after {
   border-color: var(--ink-4);
 }
 .btn-primary {
-  background: var(--gq);
+  background: linear-gradient(135deg, var(--gq) 0%, #a5304f 100%);
   color: #fff;
   border: 1.5px solid var(--gq);
   box-shadow: var(--e-gq);
@@ -1368,6 +1397,7 @@ body::after {
                   <span>App ID <span class="req">*</span></span>
                   <span>Amount (₹) <span class="req">*</span></span>
                   <span>Payment Date <span class="req">*</span></span>
+                  <span>Method <span class="req">*</span></span>
                   <span>UTR / Bank Reference <span class="req">*</span></span>
                   <span></span>
                 </div>
@@ -1380,29 +1410,9 @@ body::after {
                   <span class="pay-total"><span id="pay-count">1 line</span> · Total <strong id="pay-total">₹0</strong></span>
                 </div>
               </div>
-              <span class="field-hint">Bulk transfer covering several App IDs? Add one line per App ID — a new line copies the Payment Date &amp; UTR from the line above. Amount in INR, numbers only (no commas). Payment Date = date the funds hit the account. For cheques, use the cheque number as UTR.</span>
-              <span class="field-err">Fix the highlighted cells — App ID (min. 3 chars), Amount &gt; 0, Date not in the future, UTR (min. 4 chars)</span>
-            </div>
-
-            <div class="field-grid" style="margin-top:20px;">
-
-              <!-- Method -->
-              <div class="field field-full" id="f-method">
-                <div class="label">
-                  <span class="label-text">Method <span class="req">*</span></span>
-                </div>
-                <div class="chip-group" role="radiogroup" aria-label="Payment method">
-                  <label class="chip"><input type="radio" name="method" value="NEFT" required>NEFT <span class="chip-sub">National EFT</span></label>
-                  <label class="chip"><input type="radio" name="method" value="UPI">UPI <span class="chip-sub">Instant transfer</span></label>
-                  <label class="chip"><input type="radio" name="method" value="IMPS">IMPS <span class="chip-sub">Immediate</span></label>
-                  <label class="chip"><input type="radio" name="method" value="RTGS">RTGS <span class="chip-sub">Real-time gross</span></label>
-                  <label class="chip"><input type="radio" name="method" value="CHEQUE">CHEQUE <span class="chip-sub">Physical cheque</span></label>
-                  <label class="chip"><input type="radio" name="method" value="CASH">CASH <span class="chip-sub">Cash receipt</span></label>
-                </div>
-                <span class="field-hint">How the payment was transferred. Applies to every line above.</span>
-                <span class="field-err">Select a payment method</span>
-              </div>
-
+              <span class="pay-tip"><strong>Bulk from Excel:</strong> copy the App ID and Amount columns (Date, Method &amp; UTR optional, in this order) → click an App ID box → <kbd>Ctrl</kbd>+<kbd>V</kbd>. One line is created per Excel row.</span>
+              <span class="field-hint">One line per App ID. A new line copies the Payment Date, Method &amp; UTR from the line above — change only what's different. Choosing a Method or typing a UTR also fills the empty lines below. Amount in INR (commas are removed automatically). Payment Date = date the funds hit the account. For cheques, use the cheque number as UTR.</span>
+              <span class="field-err">Fix the highlighted cells — App ID (min. 3 chars), Amount &gt; 0, Date not in the future, Method, UTR (min. 4 chars)</span>
             </div>
           </div>
 
@@ -1626,17 +1636,20 @@ function formatDateDDMonYY(input) {
 // Shared fields (one value for the whole submission)
 const RULES = {
   email:        v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
-  method:       v => v.length > 0,
   received_from:v => v.length > 0,
   source:       v => v.length > 0,
   payment_type: v => v.length > 0
 };
 
-// Per-line fields (v3) — same rules as before, applied to every App ID line
+// v3.3 — payment method is chosen per line
+const METHODS = ['NEFT', 'UPI', 'IMPS', 'RTGS', 'CHEQUE', 'CASH'];
+
+// Per-line fields — applied to every App ID line
 const ROW_RULES = {
   app_id:       v => v.trim().length >= 3,
-  amount:       v => { const n = parseFloat(v); return !isNaN(n) && n > 0; },
+  amount:       v => { const c = cleanAmount(v); return /^\d+(\.\d+)?$/.test(c) && parseFloat(c) > 0; },
   payment_date: v => !!v && v <= todayStr(),
+  method:       v => METHODS.includes(v),
   utr:          v => v.trim().length >= 4
 };
 
@@ -1653,12 +1666,58 @@ function todayStr() {
 }
 
 /* ============================================================
+   AMOUNT HELPERS (v3.2) — clean pasted/typed amounts, amount in words
+   ============================================================ */
+// "₹ 1,04,475.00" / "Rs. 1,04,475" → "104475.00". Anything else is returned trimmed, unchanged.
+function cleanAmount(v) {
+  const s = String(v ?? '').trim();
+  const m = s.replace(/^(₹|rs\.?|inr)\s*/i, '');
+  return /^[\d,]+(\.\d+)?$/.test(m) ? m.replace(/,/g, '') : s;
+}
+
+const W1  = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+             'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+const W10 = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+const w2 = n => n < 20 ? W1[n] : W10[Math.floor(n / 10)] + (n % 10 ? ' ' + W1[n % 10] : '');
+const w3 = n => [Math.floor(n / 100) ? W1[Math.floor(n / 100)] + ' Hundred' : '', n % 100 ? w2(n % 100) : '']
+                  .filter(Boolean).join(' ');
+// Indian numbering: Crore / Lakh / Thousand / Hundred
+function intWords(n) {
+  if (n === 0) return 'Zero';
+  const cr = Math.floor(n / 1e7); n %= 1e7;
+  const lk = Math.floor(n / 1e5); n %= 1e5;
+  const th = Math.floor(n / 1e3); n %= 1e3;
+  return [cr ? intWords(cr) + ' Crore' : '', lk ? w2(lk) + ' Lakh' : '',
+          th ? w2(th) + ' Thousand' : '', n ? w3(n) : ''].filter(Boolean).join(' ');
+}
+// "104475" → "Rupees One Lakh Four Thousand Four Hundred Seventy Five Only"
+function amountInWords(v) {
+  const c = cleanAmount(v);
+  if (!/^\d+(\.\d+)?$/.test(c)) return '';
+  const paise = Math.round(parseFloat(c) * 100);
+  if (!(paise > 0) || paise >= 1e15) return '';
+  const rs = Math.floor(paise / 100), ps = paise % 100;
+  if (!rs) return `${w2(ps)} Paise Only`;
+  return `Rupees ${intWords(rs)}${ps ? ' and ' + w2(ps) + ' Paise' : ''} Only`;
+}
+function updateWords(row) {
+  const box = row.querySelector('.amt-words');
+  const v = cellVal(row, 'amount');
+  const words = amountInWords(v);
+  if (!words) { box.innerHTML = ''; return; }
+  const inr = '₹' + parseFloat(cleanAmount(v)).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  box.innerHTML = `<b>${inr}</b> · ${words}`;
+}
+
+/* ============================================================
    PAYMENT LINES (v3) — one line per App ID
    ============================================================ */
 const payRows = () => $$('#pay-rows .pay-row');
 const cellVal = (row, k) => row.querySelector(`[data-k="${k}"]`).value;
+const METHOD_OPTIONS = '<option value="" selected disabled hidden>Select</option>' +
+                       METHODS.map(m => `<option value="${m}">${m}</option>`).join('');
 
-function makeRow({ payment_date = '', utr = '' } = {}) {
+function makeRow({ payment_date = '', utr = '', method = '' } = {}) {
   const row = document.createElement('div');
   row.className = 'pay-row';
   row.innerHTML = `
@@ -1671,9 +1730,13 @@ function makeRow({ payment_date = '', utr = '' } = {}) {
         <span class="pfx">₹</span>
         <input class="input mono" type="text" inputmode="decimal" data-k="amount" placeholder="0.00" autocomplete="off" aria-label="Amount in rupees">
       </div>
+      <div class="amt-words" aria-live="polite"></div>
     </div>
     <div class="pay-cell c-date" data-label="Payment Date *">
       <input class="input" type="date" data-k="payment_date" aria-label="Payment date">
+    </div>
+    <div class="pay-cell c-meth" data-label="Method *">
+      <select class="select" data-k="method" required aria-label="Payment method">${METHOD_OPTIONS}</select>
     </div>
     <div class="pay-cell c-utr" data-label="UTR / Bank Reference *">
       <input class="input utr-input" type="text" data-k="utr" placeholder="e.g. SBIN423456789012" autocomplete="off" aria-label="UTR or bank reference">
@@ -1684,6 +1747,7 @@ function makeRow({ payment_date = '', utr = '' } = {}) {
   const date = row.querySelector('[data-k="payment_date"]');
   date.max = todayStr();
   date.value = payment_date;
+  row.querySelector('[data-k="method"]').value = METHODS.includes(method) ? method : '';
   row.querySelector('[data-k="utr"]').value = utr;
   return row;
 }
@@ -1700,8 +1764,8 @@ function refreshRows() {
     r.querySelector('.pay-del').disabled = rows.length === 1;
   });
   const total = rows.reduce((s, r) => {
-    const n = parseFloat(cellVal(r, 'amount'));
-    return s + (!isNaN(n) && n > 0 ? n : 0);
+    const v = cellVal(r, 'amount');
+    return s + (ROW_RULES.amount(v) ? parseFloat(cleanAmount(v)) : 0);
   }, 0);
   $('#pay-count').textContent = `${rows.length} ${rows.length === 1 ? 'line' : 'lines'}`;
   $('#pay-total').textContent = '₹' + total.toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -1732,6 +1796,16 @@ function resetRows() {
   refreshRows();
 }
 
+// Fill the EMPTY cells of column k in the lines below `row` (never overwrites)
+function fillBelow(row, k, value) {
+  const rows = payRows();
+  rows.slice(rows.indexOf(row) + 1).forEach(r => {
+    const el = r.querySelector(`[data-k="${k}"]`);
+    if (!el.value.trim()) { el.value = value; el.closest('.pay-cell').classList.remove('is-err'); }
+  });
+  if (!$('#pay-rows .pay-cell.is-err')) setErr('entries', false);
+}
+
 $('#add-row-btn').addEventListener('click', () => {
   const rows = payRows();
   if (rows.length >= CONFIG.MAX_ROWS) {
@@ -1741,6 +1815,7 @@ $('#add-row-btn').addEventListener('click', () => {
   const last = rows[rows.length - 1];
   const row = makeRow({
     payment_date: last ? cellVal(last, 'payment_date') : todayStr(),
+    method:       last ? cellVal(last, 'method') : '',
     utr:          last ? cellVal(last, 'utr') : ''
   });
   $('#pay-rows').appendChild(row);
@@ -1765,15 +1840,133 @@ $('#pay-rows').addEventListener('input', e => {
     cell.classList.remove('is-err');
     if (!$('#pay-rows .pay-cell.is-err')) setErr('entries', false);
   }
-  if (inp.dataset.k === 'amount') refreshRows();
+  if (inp.dataset.k === 'amount') { updateWords(inp.closest('.pay-row')); refreshRows(); }
+});
+// Choosing a Method fills the empty Method boxes below (bulk transfers usually share one method)
+$('#pay-rows').addEventListener('change', e => {
+  const sel = e.target.closest('[data-k="method"]');
+  if (sel && sel.value) fillBelow(sel.closest('.pay-row'), 'method', sel.value);
 });
 $('#pay-rows').addEventListener('focusout', e => {
   const inp = e.target.closest('[data-k]');
   if (!inp) return;
+  const row = inp.closest('.pay-row');
+  if (inp.dataset.k === 'amount' && inp.value) {          // "1,04,475" → "104475"
+    inp.value = cleanAmount(inp.value);
+    updateWords(row);
+  }
+  if (inp.dataset.k === 'utr' && inp.value.trim()) {     // bulk: empty UTRs below take this one
+    fillBelow(row, 'utr', inp.value.trim());
+  }
   const good = ROW_RULES[inp.dataset.k](inp.value);
   inp.closest('.pay-cell').classList.toggle('is-err', !good);
   if (!good) setErr('entries', true);
   else if (!$('#pay-rows .pay-cell.is-err')) setErr('entries', false);
+});
+
+/* ---------- Bulk paste from Excel / Google Sheets (v3.2) ----------
+   Copied cells arrive as tab-separated columns and newline-separated rows.
+   Columns are filled from the box you paste into, in table order:
+   App ID → Amount → Payment Date → Method → UTR. Date and Method are
+   optional in the paste: a value that isn't a date / method goes to the
+   next column, so "App ID | Amount | UTR" also works. Lines are added as needed. */
+const PAY_COLS = ['app_id', 'amount', 'payment_date', 'method', 'utr'];
+const MONTHS3  = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const asMethod = v => { const u = String(v).trim().toUpperCase(); return METHODS.includes(u) ? u : ''; };
+
+function isoDate(y, mo, d) {
+  y = +y < 100 ? 2000 + +y : +y;
+  const dt = new Date(y, mo - 1, d);
+  if (mo < 1 || mo > 12 || dt.getMonth() !== mo - 1 || dt.getDate() !== +d) return '';
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+// 30/11/2026, 30-11-26, 2026-11-30, 30-Nov-26, 30 Nov 2026 → "2026-11-30"; '' if not a date.
+// Numeric dates are read day-first (India), unless the middle number can't be a month.
+function toIsoDate(v) {
+  const s = String(v).trim();
+  let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return isoDate(m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/))) {
+    const a = +m[1], b = +m[2];
+    return b > 12 && a <= 12 ? isoDate(m[3], a, b) : isoDate(m[3], b, a);
+  }
+  if ((m = s.match(/^(\d{1,2})[\s\-\/]+([A-Za-z]{3,})[\s\-\/,]+(\d{2,4})$/))) {
+    const mo = MONTHS3.indexOf(m[2].slice(0, 3).toLowerCase());
+    return mo < 0 ? '' : isoDate(m[3], mo + 1, +m[1]);
+  }
+  return '';
+}
+const fitsCol = (k, v) => k === 'payment_date' ? !!toIsoDate(v) : k === 'method' ? !!asMethod(v) : true;
+
+function pasteGrid(startInp, text) {
+  let grid = text.replace(/\r/g, '').replace(/\n+$/, '').split('\n')
+                 .map(line => line.split('\t').map(c => c.trim()))
+                 .filter(cells => cells.some(c => c !== ''));
+  // Skip a header row ("App ID | Amount | …"): header words and no digits at all
+  if (grid.length && grid[0].some(c => /app\s*id|amount|utr|date|method|ref/i.test(c)) && !grid[0].some(c => /\d/.test(c))) {
+    grid = grid.slice(1);
+  }
+  if (!grid.length) return;
+
+  const startCol = PAY_COLS.indexOf(startInp.dataset.k);
+  const startRow = payRows().indexOf(startInp.closest('.pay-row'));
+  const room = CONFIG.MAX_ROWS - startRow;
+  const cut = grid.length > room;
+  grid = grid.slice(0, room);
+
+  let bad = 0;
+  grid.forEach((cells, i) => {
+    let row = payRows()[startRow + i];
+    if (!row) {
+      const prev = payRows()[startRow + i - 1];
+      row = makeRow({ payment_date: prev ? cellVal(prev, 'payment_date') : todayStr(),
+                      method:       prev ? cellVal(prev, 'method') : '',
+                      utr:          prev ? cellVal(prev, 'utr') : '' });
+      $('#pay-rows').appendChild(row);
+    }
+    let p = startCol;
+    cells.forEach(val => {
+      // optional columns: a value that isn't a date / method moves on to the next column
+      while (val !== '' && (PAY_COLS[p] === 'payment_date' || PAY_COLS[p] === 'method') && !fitsCol(PAY_COLS[p], val)) p++;
+      const k = PAY_COLS[p++];
+      if (!k) return;                                   // extra columns are ignored
+      const inp = row.querySelector(`[data-k="${k}"]`);
+      inp.value = k === 'amount' ? cleanAmount(val)
+                : k === 'payment_date' ? (toIsoDate(val) || inp.value)
+                : k === 'method' ? (asMethod(val) || inp.value)
+                : val;
+      const good = ROW_RULES[k](inp.value);
+      inp.closest('.pay-cell').classList.toggle('is-err', !good);
+      if (!good) bad++;
+    });
+    updateWords(row);
+  });
+  refreshRows();
+  setErr('entries', !!$('#pay-rows .pay-cell.is-err'));
+
+  const total = $('#pay-total').textContent;
+  showToast({
+    title: `${grid.length} ${grid.length === 1 ? 'line' : 'lines'} pasted · Total ${total}`,
+    body: (cut ? `Only the first ${room} rows fit (max ${CONFIG.MAX_ROWS} lines per submission). ` : '') +
+          (bad ? `${bad} cell(s) need a fix — they're highlighted.` : 'Check the lines, then pick Method and fill UTR if they weren\'t in the paste.'),
+    type: cut || bad ? 'err' : 'ok',
+    ms: 6000
+  });
+}
+
+$('#pay-rows').addEventListener('paste', e => {
+  const inp = e.target.closest('[data-k]');
+  if (!inp || inp.dataset.k === 'payment_date' || inp.dataset.k === 'method') return;
+  const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  const trimmed = text.replace(/[\r\n]+$/, '');
+  if (/[\t\n]/.test(trimmed)) {             // several cells → spread over lines/columns
+    e.preventDefault();
+    pasteGrid(inp, text);
+  } else if (inp.dataset.k === 'amount') {   // one amount → strip ₹ and commas
+    e.preventDefault();
+    inp.value = cleanAmount(trimmed);
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 });
 
 // Clear button: back to a single empty line with today's date
@@ -1852,11 +2045,11 @@ $('#payment-form').addEventListener('submit', async e => {
   Object.keys(RULES).forEach(name => setErr(name, !validate(name, data[name] ?? '')));
   validateRows();
 
-  // First problem in page order (email → lines → method → classification)
+  // First problem in page order (email → lines → classification)
   const bad = $('#payment-form .field.is-err, #payment-form .pay-field.is-err');
   if (bad) {
     showToast({ title: 'Fix the highlighted fields', type: 'err' });
-    const target = bad.querySelector('.pay-cell.is-err input') || bad.querySelector('input, select, textarea');
+    const target = bad.querySelector('.pay-cell.is-err input, .pay-cell.is-err select') || bad.querySelector('input, select, textarea');
     target?.focus({ preventScroll: true });
     bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
@@ -1865,8 +2058,9 @@ $('#payment-form').addEventListener('submit', async e => {
   // Format dates for the sheet: payment_date and timestamp both as DD-Mon-YY (e.g. 10-May-26)
   const entries = payRows().map(r => ({
     app_id:       cellVal(r, 'app_id').trim(),
-    amount:       cellVal(r, 'amount').trim(),
+    amount:       cleanAmount(cellVal(r, 'amount')),
     payment_date: formatDateDDMonYY(cellVal(r, 'payment_date')),
+    method:       cellVal(r, 'method'),             // v3.3: per line
     utr:          cellVal(r, 'utr').trim()
   }));
   const totalAmt = entries.reduce((s, x) => s + parseFloat(x.amount), 0);
